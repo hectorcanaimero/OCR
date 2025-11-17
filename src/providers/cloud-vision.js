@@ -1,7 +1,7 @@
 const vision = require('@google-cloud/vision');
+const { getGoogleCredentials } = require('../services/config.service');
 
-const client = new vision.ImageAnnotatorClient({
-    keyFilename: './service_account.json'
-});
+// Inicializar el cliente con las credenciales configuradas
+const client = new vision.ImageAnnotatorClient(getGoogleCredentials());
 
 module.exports = client;

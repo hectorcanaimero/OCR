@@ -49,7 +49,40 @@ AUTH_USERNAME=tu_usuario
 AUTH_PASSWORD=tu_contraseña_segura
 ```
 
-### 4. Ejecutar la aplicación
+### 4. Configurar Google Cloud Vision
+
+Tienes **3 opciones** para configurar las credenciales de Google Cloud:
+
+#### Opción 1: Archivo local (desarrollo) - Por defecto
+
+Coloca tu archivo `service_account.json` en la raíz del proyecto. Esta es la opción más simple para desarrollo local.
+
+#### Opción 2: Variable de entorno con path (flexible)
+
+Agrega a tu `.env`:
+
+```env
+GOOGLE_APPLICATION_CREDENTIALS=/ruta/completa/a/service_account.json
+```
+
+#### Opción 3: JSON en variable de entorno (recomendado para Docker/producción)
+
+Esta es la mejor opción para Docker y despliegues en la nube, ya que no necesitas montar archivos:
+
+```env
+GOOGLE_CREDENTIALS_JSON='{"type":"service_account","project_id":"tu-proyecto","private_key_id":"...","private_key":"-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n","client_email":"...@....iam.gserviceaccount.com","client_id":"...","auth_uri":"https://accounts.google.com/o/oauth2/auth","token_uri":"https://oauth2.googleapis.com/token","auth_provider_x509_cert_url":"https://www.googleapis.com/oauth2/v1/certs","client_x509_cert_url":"..."}'
+```
+
+**Tip:** Para obtener el JSON en una línea:
+
+```bash
+# En Linux/Mac
+cat service_account.json | jq -c
+
+# O simplemente copia el contenido y elimina saltos de línea
+```
+
+### 5. Ejecutar la aplicación
 
 ```bash
 node index.js
@@ -63,24 +96,38 @@ La API estará disponible en `http://localhost:14300`
 
 La imagen se construye automáticamente con GitHub Actions y está disponible en GitHub Container Registry:
 
+#### Método A: Variables de entorno (Recomendado)
+
 ```bash
-# Descargar y ejecutar la imagen publicada
+# Usando JSON de credenciales en variable de entorno
 docker run -d \
   -p 14300:14300 \
   -e PORT=14300 \
   -e OPENAI_API_KEY=tu_api_key \
   -e AUTH_USERNAME=admin \
   -e AUTH_PASSWORD=tu_contraseña \
+  -e GOOGLE_CREDENTIALS_JSON='{"type":"service_account","project_id":"..."}' \
   --name ocr-api \
   ghcr.io/hectorcanaimero/ocr:latest
 ```
 
-O usando un archivo `.env`:
+#### Método B: Archivo .env (Más limpio)
 
 ```bash
 docker run -d \
   -p 14300:14300 \
   --env-file .env \
+  --name ocr-api \
+  ghcr.io/hectorcanaimero/ocr:latest
+```
+
+#### Método C: Montar archivo service_account.json
+
+```bash
+docker run -d \
+  -p 14300:14300 \
+  --env-file .env \
+  -v $(pwd)/service_account.json:/app/service_account.json:ro \
   --name ocr-api \
   ghcr.io/hectorcanaimero/ocr:latest
 ```
