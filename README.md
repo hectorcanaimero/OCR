@@ -59,15 +59,12 @@ La API estará disponible en `http://localhost:14300`
 
 ## Uso con Docker
 
-### Construir la imagen
+### Opción 1: Usar la imagen desde GitHub Container Registry
+
+La imagen se construye automáticamente con GitHub Actions y está disponible en GitHub Container Registry:
 
 ```bash
-docker build -t ocr-api .
-```
-
-### Ejecutar el contenedor
-
-```bash
+# Descargar y ejecutar la imagen publicada
 docker run -d \
   -p 14300:14300 \
   -e PORT=14300 \
@@ -75,7 +72,7 @@ docker run -d \
   -e AUTH_USERNAME=admin \
   -e AUTH_PASSWORD=tu_contraseña \
   --name ocr-api \
-  ocr-api
+  ghcr.io/hectorcanaimero/ocr:latest
 ```
 
 O usando un archivo `.env`:
@@ -85,7 +82,46 @@ docker run -d \
   -p 14300:14300 \
   --env-file .env \
   --name ocr-api \
+  ghcr.io/hectorcanaimero/ocr:latest
+```
+
+### Opción 2: Construir la imagen localmente
+
+```bash
+# Construir la imagen
+docker build -t ocr-api .
+
+# Ejecutar el contenedor
+docker run -d \
+  -p 14300:14300 \
+  --env-file .env \
+  --name ocr-api \
   ocr-api
+```
+
+### Comandos útiles de Docker
+
+```bash
+# Ver logs
+docker logs ocr-api
+
+# Ver logs en tiempo real
+docker logs -f ocr-api
+
+# Detener el contenedor
+docker stop ocr-api
+
+# Iniciar el contenedor
+docker start ocr-api
+
+# Reiniciar el contenedor
+docker restart ocr-api
+
+# Eliminar el contenedor
+docker rm ocr-api
+
+# Ver contenedores en ejecución
+docker ps
 ```
 
 ## Endpoints
