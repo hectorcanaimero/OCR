@@ -146,7 +146,84 @@ docker run -d \
   ocr-api
 ```
 
-### Comandos útiles de Docker
+## Uso con Docker Compose (Recomendado)
+
+Docker Compose facilita la gestión de contenedores con volúmenes y configuración persistente.
+
+### Opción 1: Producción con docker-compose.yml
+
+```bash
+# Iniciar el servicio
+docker-compose up -d
+
+# Ver logs
+docker-compose logs -f
+
+# Detener el servicio
+docker-compose down
+
+# Reconstruir y reiniciar
+docker-compose up -d --build
+```
+
+### Opción 2: Desarrollo con docker-compose.dev.yml
+
+Para desarrollo con código fuente montado:
+
+```bash
+# Iniciar en modo desarrollo
+docker-compose -f docker-compose.dev.yml up -d
+
+# Ver logs en tiempo real
+docker-compose -f docker-compose.dev.yml logs -f
+
+# Detener
+docker-compose -f docker-compose.dev.yml down
+```
+
+### Configuración de volúmenes
+
+El `docker-compose.yml` incluye:
+
+- **service_account.json**: Montado como solo lectura para credenciales de Google
+- **uploads/**: Directorio para archivos subidos (persistente)
+- **public/**: Directorio para archivos públicos (persistente)
+
+### Variables de entorno en Docker Compose
+
+Asegúrate de tener tu archivo `.env` configurado. Docker Compose lo leerá automáticamente:
+
+```env
+PORT=14300
+OPENAI_API_KEY=tu_api_key
+AUTH_USERNAME=admin
+AUTH_PASSWORD=tu_contraseña
+GOOGLE_CREDENTIALS_JSON='{"type":"service_account"...}'
+```
+
+### Comandos útiles de Docker Compose
+
+```bash
+# Ver estado de los servicios
+docker-compose ps
+
+# Ver logs
+docker-compose logs
+
+# Reiniciar un servicio específico
+docker-compose restart ocr-api
+
+# Ejecutar comandos dentro del contenedor
+docker-compose exec ocr-api sh
+
+# Ver uso de recursos
+docker stats ocr-api
+
+# Eliminar todo (contenedores, redes, volúmenes)
+docker-compose down -v
+```
+
+### Comandos útiles de Docker (standalone)
 
 ```bash
 # Ver logs

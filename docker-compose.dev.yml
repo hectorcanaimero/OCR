@@ -1,0 +1,40 @@
+version: '3.8'
+
+# Docker Compose para desarrollo
+# Uso: docker-compose -f docker-compose.dev.yml up
+
+services:
+  ocr-api-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ocr-api-dev
+    restart: unless-stopped
+    ports:
+      - "${PORT:-14300}:14300"
+    environment:
+      - PORT=${PORT:-14300}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - AUTH_USERNAME=${AUTH_USERNAME:-admin}
+      - AUTH_PASSWORD=${AUTH_PASSWORD}
+      - GOOGLE_CREDENTIALS_JSON=${GOOGLE_CREDENTIALS_JSON}
+      - GOOGLE_APPLICATION_CREDENTIALS=${GOOGLE_APPLICATION_CREDENTIALS}
+      - NODE_ENV=development
+    volumes:
+      # Montar código fuente para desarrollo en vivo (hot reload si agregas nodemon)
+      - ./src:/app/src:ro
+      - ./index.js:/app/index.js:ro
+      # Credenciales
+      - ./service_account.json:/app/service_account.json:ro
+      # Datos persistentes
+      - ./uploads:/app/uploads
+      - ./public:/app/public
+      # Logs
+      - ./logs:/app/logs
+    networks:
+      - ocr-dev-network
+    command: node index.js
+
+networks:
+  ocr-dev-network:
+    driver: bridge

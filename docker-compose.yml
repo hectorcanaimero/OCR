@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  ocr-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: ocr-api
+    restart: unless-stopped
+    ports:
+      - "${PORT:-14300}:14300"
+    environment:
+      - PORT=${PORT:-14300}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - AUTH_USERNAME=${AUTH_USERNAME:-admin}
+      - AUTH_PASSWORD=${AUTH_PASSWORD}
+      # Google Cloud Credentials - Opción 1: JSON como string
+      - GOOGLE_CREDENTIALS_JSON=${GOOGLE_CREDENTIALS_JSON}
+      # Google Cloud Credentials - Opción 2: Path al archivo
+      - GOOGLE_APPLICATION_CREDENTIALS=${GOOGLE_APPLICATION_CREDENTIALS}
+    volumes:
+      # Volumen para cargar service_account.json (opcional si usas GOOGLE_CREDENTIALS_JSON)
+      - ./service_account.json:/app/service_account.json:ro
+      # Volumen para uploads (persistencia de archivos subidos)
+      - ./uploads:/app/uploads
+      # Volumen para archivos públicos (si los hay)
+      - ./public:/app/public
+    networks:
+      - ocr-network
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:14300/api/v1', (r) => process.exit(r.statusCode === 200 ? 0 : 1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+networks:
+  ocr-network:
+    driver: bridge
+
+# Opcional: Volúmenes nombrados para mejor gestión
+# volumes:
+#   uploads-data:
+#   public-data:
